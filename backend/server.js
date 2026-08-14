@@ -102,6 +102,28 @@ async function deletePhoto(photoUrl) {
   }
 }
 
+// Helper: Geocode location name via Nominatim OpenStreetMap
+async function geocodeLocation(locationStr) {
+  if (!locationStr || !locationStr.trim()) return null;
+  try {
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(locationStr.trim())}&limit=1`, {
+      headers: { 'User-Agent': 'BeerTastingApp/1.0 (biere-note-app)' }
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.length > 0) {
+        return {
+          latitude: parseFloat(data[0].lat),
+          longitude: parseFloat(data[0].lon)
+        };
+      }
+    }
+  } catch (err) {
+    console.warn('Geocoding warning for:', locationStr, err.message);
+  }
+  return null;
+}
+
 // API 1: Extract EXIF metadata from photo prior to submission
 app.post('/api/extract-metadata', upload.single('photo'), async (req, res) => {
   try {
@@ -165,21 +187,32 @@ app.get('/api/experiences/:id', async (req, res) => {
 // API 4: Create experience
 app.post('/api/experiences', upload.single('photo'), async (req, res) => {
   try {
-    let { brand, date, location, comment, companions, rating, format, author } = req.body;
+    let { brand, date, location, latitude, longitude, comment, companions, rating, format, author } = req.body;
 
     if (!brand || !brand.trim()) {
       return res.status(400).json({ error: 'La marque de bière est obligatoire.' });
     }
 
     let photo_url = null;
+    let latNum = latitude !== undefined && latitude !== '' ? parseFloat(latitude) : null;
+    let lonNum = longitude !== undefined && longitude !== '' ? parseFloat(longitude) : null;
 
     if (req.file) {
       photo_url = await savePhoto(req.file);
 
-      if (!date || !location) {
-        const metadata = await extractMetadata(req.file.buffer);
-        if (!date && metadata.date) date = metadata.date;
-        if (!location && metadata.location) location = metadata.location;
+      const metadata = await extractMetadata(req.file.buffer);
+      if (!date && metadata.date) date = metadata.date;
+      if (!location && metadata.location) location = metadata.location;
+      if (latNum === null && metadata.latitude) latNum = metadata.latitude;
+      if (lonNum === null && metadata.longitude) lonNum = metadata.longitude;
+    }
+
+    // Auto-geocode location text if coordinates not found from EXIF or body
+    if ((latNum === null || lonNum === null) && location) {
+      const geo = await geocodeLocation(location);
+      if (geo) {
+        latNum = geo.latitude;
+        lonNum = geo.longitude;
       }
     }
 
@@ -192,8 +225,8 @@ app.post('/api/experiences', upload.single('photo'), async (req, res) => {
     if (!author) author = 'Anonyme';
 
     const sql = `
-      INSERT INTO experiences (brand, photo_url, date, location, comment, companions, rating, format, author)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO experiences (brand, photo_url, date, location, latitude, longitude, comment, companions, rating, format, author)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
 
     const result = await db.run(sql, [
@@ -201,6 +234,8 @@ app.post('/api/experiences', upload.single('photo'), async (req, res) => {
       photo_url,
       date,
       location || '',
+      latNum,
+      lonNum,
       comment || '',
       companions || '',
       parseInt(rating, 10),
@@ -225,8 +260,10 @@ app.put('/api/experiences/:id', upload.single('photo'), async (req, res) => {
       return res.status(404).json({ error: 'Expérience non trouvée.' });
     }
 
-    let { brand, date, location, comment, companions, rating, format, author } = req.body;
+    let { brand, date, location, latitude, longitude, comment, companions, rating, format, author } = req.body;
     let photo_url = existing.photo_url;
+    let latNum = latitude !== undefined && latitude !== '' ? parseFloat(latitude) : (existing.latitude || null);
+    let lonNum = longitude !== undefined && longitude !== '' ? parseFloat(longitude) : (existing.longitude || null);
 
     if (req.file) {
       if (existing.photo_url) {
@@ -234,16 +271,26 @@ app.put('/api/experiences/:id', upload.single('photo'), async (req, res) => {
       }
       photo_url = await savePhoto(req.file);
 
-      if (!date || !location) {
-        const metadata = await extractMetadata(req.file.buffer);
-        if (!date && metadata.date) date = metadata.date;
-        if (!location && metadata.location) location = metadata.location;
+      const metadata = await extractMetadata(req.file.buffer);
+      if (!date && metadata.date) date = metadata.date;
+      if (!location && metadata.location) location = metadata.location;
+      if (latNum === null && metadata.latitude) latNum = metadata.latitude;
+      if (lonNum === null && metadata.longitude) lonNum = metadata.longitude;
+    }
+
+    // Auto-geocode location text if coordinates missing
+    if ((latNum === null || lonNum === null) && (location || existing.location)) {
+      const targetLoc = location !== undefined ? location : existing.location;
+      const geo = await geocodeLocation(targetLoc);
+      if (geo) {
+        latNum = geo.latitude;
+        lonNum = geo.longitude;
       }
     }
 
     const sql = `
       UPDATE experiences
-      SET brand = ?, photo_url = ?, date = ?, location = ?, comment = ?, companions = ?, rating = ?, format = ?, author = ?
+      SET brand = ?, photo_url = ?, date = ?, location = ?, latitude = ?, longitude = ?, comment = ?, companions = ?, rating = ?, format = ?, author = ?
       WHERE id = ?
     `;
 
@@ -252,6 +299,8 @@ app.put('/api/experiences/:id', upload.single('photo'), async (req, res) => {
       photo_url,
       date || existing.date,
       location !== undefined ? location : existing.location,
+      latNum,
+      lonNum,
       comment !== undefined ? comment : existing.comment,
       companions !== undefined ? companions : existing.companions,
       rating ? parseInt(rating, 10) : existing.rating,

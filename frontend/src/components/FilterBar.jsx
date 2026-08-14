@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, Filter, Star } from 'lucide-react';
+import { Search, Filter, Star, LayoutGrid, MapPin, Map } from 'lucide-react';
 
 export default function FilterBar({
   searchQuery,
@@ -7,7 +7,9 @@ export default function FilterBar({
   selectedFormat,
   onFormatChange,
   minRating,
-  onRatingChange
+  onRatingChange,
+  viewMode = 'both',
+  onViewModeChange
 }) {
   return (
     <div className="filter-bar">
@@ -50,6 +52,35 @@ export default function FilterBar({
             <option value="3">3+ Étoiles</option>
           </select>
         </div>
+
+        {onViewModeChange && (
+          <div className="view-toggle-group">
+            <button
+              className={`view-toggle-btn ${viewMode === 'both' ? 'active' : ''}`}
+              title="Afficher la carte et la grille"
+              onClick={() => onViewModeChange('both')}
+            >
+              <Map size={15} />
+              <span>Les deux</span>
+            </button>
+            <button
+              className={`view-toggle-btn ${viewMode === 'map' ? 'active' : ''}`}
+              title="Afficher uniquement la carte"
+              onClick={() => onViewModeChange('map')}
+            >
+              <MapPin size={15} />
+              <span>Carte</span>
+            </button>
+            <button
+              className={`view-toggle-btn ${viewMode === 'grid' ? 'active' : ''}`}
+              title="Afficher uniquement la grille"
+              onClick={() => onViewModeChange('grid')}
+            >
+              <LayoutGrid size={15} />
+              <span>Grille</span>
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

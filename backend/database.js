@@ -85,6 +85,8 @@ async function initDatabase() {
       photo_url TEXT,
       date TEXT,
       location TEXT,
+      latitude REAL,
+      longitude REAL,
       comment TEXT,
       companions TEXT,
       rating INTEGER DEFAULT 5,
@@ -95,7 +97,10 @@ async function initDatabase() {
   `;
   try {
     await dbAsync.run(createSql);
-    console.log('Table experiences prête.');
+    // Align columns for existing database
+    try { await dbAsync.run('ALTER TABLE experiences ADD COLUMN latitude REAL'); } catch (e) {}
+    try { await dbAsync.run('ALTER TABLE experiences ADD COLUMN longitude REAL'); } catch (e) {}
+    console.log('Table experiences prête (avec support géolocalisation latitude/longitude).');
   } catch (err) {
     console.error('Erreur lors de l initialisation de la table experiences :', err.message || err);
   }

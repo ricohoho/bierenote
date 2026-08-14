@@ -693,3 +693,242 @@ h1, h2, h3, h4, .font-heading {
     align-items: stretch;
   }
 }
+
+/* ==========================================================================
+   INTERACTIVE MAP & LEAFLET CUSTOM MARKERS STYLES
+   ========================================================================== */
+
+.beer-map-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow-card);
+}
+
+.map-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.map-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.map-title-row h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.map-container-wrapper {
+  position: relative;
+  width: 100%;
+  height: 480px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+}
+
+.leaflet-beer-map {
+  width: 100%;
+  height: 100%;
+  background: #1e293b;
+  z-index: 1;
+}
+
+.empty-map-banner {
+  text-align: center;
+  padding: 2rem;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: var(--radius-md);
+  margin-bottom: 1rem;
+  border: 1px dashed rgba(245, 158, 11, 0.3);
+}
+
+.empty-map-banner h4 {
+  font-size: 1.1rem;
+  color: var(--amber-primary);
+  margin-bottom: 0.35rem;
+}
+
+.empty-map-banner p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* Custom Marker Pin & Beer Brand Badge on Map */
+.beer-leaflet-marker-wrapper {
+  background: transparent !important;
+  border: none !important;
+}
+
+.beer-map-pin-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.beer-map-pin-container:hover {
+  transform: scale(1.15);
+  z-index: 999;
+}
+
+.beer-map-badge {
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 0.25rem 0.55rem;
+  border-radius: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(251, 191, 36, 0.6);
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+  margin-bottom: 3px;
+  text-transform: capitalize;
+}
+
+.beer-map-pin {
+  width: 32px;
+  height: 32px;
+  background: #111827;
+  border: 2px solid var(--amber-primary);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+}
+
+/* Leaflet Popup Custom Styling */
+.leaflet-popup-content-wrapper {
+  background: #1e293b !important;
+  color: #f3f4f6 !important;
+  border-radius: var(--radius-md) !important;
+  padding: 0 !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7) !important;
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+}
+
+.leaflet-popup-tip {
+  background: #1e293b !important;
+}
+
+.popup-card {
+  width: 240px;
+}
+
+.popup-photo {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  display: block;
+}
+
+.popup-body {
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.popup-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--amber-primary);
+  margin: 0;
+}
+
+.popup-stars {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.popup-meta {
+  font-size: 0.8rem;
+  color: #9ca3af;
+  margin: 0;
+}
+
+.popup-comment {
+  font-size: 0.8rem;
+  color: #d1d5db;
+  font-style: italic;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 0.35rem 0.5rem;
+  border-radius: 4px;
+  margin: 0.25rem 0 0 0;
+}
+
+.popup-actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.btn-popup-view, .btn-popup-edit {
+  flex: 1;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.btn-popup-view {
+  background: var(--amber-primary);
+  color: #000;
+}
+
+.btn-popup-edit {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.btn-popup-view:hover, .btn-popup-edit:hover {
+  opacity: 0.85;
+}
+
+/* View Mode Toggles */
+.view-toggle-group {
+  display: flex;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 0.2rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  gap: 0.2rem;
+}
+
+.view-toggle-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.view-toggle-btn.active {
+  background: var(--amber-primary);
+  color: #111827;
+}
+

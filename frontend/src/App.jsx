@@ -5,6 +5,7 @@ import FilterBar from './components/FilterBar';
 import ExperienceCard from './components/ExperienceCard';
 import ExperienceModal from './components/ExperienceModal';
 import PhotoViewerModal from './components/PhotoViewerModal';
+import BeerMap from './components/BeerMap';
 import { Beer, PlusCircle, RefreshCw } from 'lucide-react';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL !== undefined
@@ -20,6 +21,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedFormat, setSelectedFormat] = useState('all');
   const [minRating, setMinRating] = useState('0');
+  const [viewMode, setViewMode] = useState('both'); // 'both', 'map', 'grid'
 
   // Modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -122,6 +124,8 @@ export default function App() {
         onFormatChange={setSelectedFormat}
         minRating={minRating}
         onRatingChange={setMinRating}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
       />
 
       {loading ? (
@@ -153,18 +157,31 @@ export default function App() {
           </button>
         </div>
       ) : (
-        <div className="experience-grid">
-          {experiences.map((exp) => (
-            <ExperienceCard
-              key={exp.id}
-              experience={exp}
-              onEdit={handleOpenEditModal}
-              onDelete={handleDeleteExperience}
+        <>
+          {(viewMode === 'both' || viewMode === 'map') && (
+            <BeerMap
+              experiences={experiences}
               onViewPhoto={handleViewPhoto}
+              onEdit={handleOpenEditModal}
               apiBaseUrl={API_BASE_URL}
             />
-          ))}
-        </div>
+          )}
+
+          {(viewMode === 'both' || viewMode === 'grid') && (
+            <div className="experience-grid">
+              {experiences.map((exp) => (
+                <ExperienceCard
+                  key={exp.id}
+                  experience={exp}
+                  onEdit={handleOpenEditModal}
+                  onDelete={handleDeleteExperience}
+                  onViewPhoto={handleViewPhoto}
+                  apiBaseUrl={API_BASE_URL}
+                />
+              ))}
+            </div>
+          )}
+        </>
       )}
 
       {/* Experience Add/Edit Modal */}
