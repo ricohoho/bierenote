@@ -1,0 +1,23 @@
+{
+  "name": "biere-note",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Journal de dégustation de bières avec support SQLite local & Turso Cloud Serverless",
+  "main": "api/index.js",
+  "scripts": {
+    "start": "cd backend && node server.js",
+    "dev:backend": "cd backend && node server.js",
+    "dev:frontend": "cd frontend && npm run dev",
+    "build": "cd frontend && npm run build"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.14.0",
+    "cloudinary": "^2.5.1",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "exifr": "^7.1.3",
+    "express": "^5.2.1",
+    "multer": "^2.2.0",
+    "sqlite3": "^6.0.1"
+  }
+}
