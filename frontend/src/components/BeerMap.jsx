@@ -19,6 +19,29 @@ export default function BeerMap({ experiences, onViewPhoto, onEdit, apiBaseUrl }
     (e) => typeof e.latitude === 'number' && typeof e.longitude === 'number' && !isNaN(e.latitude) && !isNaN(e.longitude)
   );
 
+  // Group beers by coordinate to offset markers at the exact same location so they don't hide each other
+  const coordGroups = {};
+  mappedExperiences.forEach((exp) => {
+    const key = `${exp.latitude.toFixed(4)}_${exp.longitude.toFixed(4)}`;
+    if (!coordGroups[key]) coordGroups[key] = [];
+    coordGroups[key].push(exp);
+  });
+
+  const processedBeers = [];
+  Object.values(coordGroups).forEach((group) => {
+    if (group.length === 1) {
+      processedBeers.push({ ...group[0], renderLat: group[0].latitude, renderLng: group[0].longitude });
+    } else {
+      group.forEach((beer, index) => {
+        const angle = (index * 2 * Math.PI) / group.length;
+        const radius = 0.00035; // ~35 meters dispersion fan
+        const renderLat = beer.latitude + radius * Math.cos(angle);
+        const renderLng = beer.longitude + (radius * Math.sin(angle)) / Math.cos((beer.latitude * Math.PI) / 180);
+        processedBeers.push({ ...beer, renderLat, renderLng });
+      });
+    }
+  });
+
   useEffect(() => {
     if (!mapContainerRef.current) return;
 
@@ -45,13 +68,13 @@ export default function BeerMap({ experiences, onViewPhoto, onEdit, apiBaseUrl }
     const markersGroup = markersGroupRef.current;
     markersGroup.clearLayers();
 
-    if (mappedExperiences.length > 0) {
+    if (processedBeers.length > 0) {
       const bounds = [];
 
-      mappedExperiences.forEach((beer) => {
-        const lat = beer.latitude;
-        const lon = beer.longitude;
-        bounds.push([lat, lon]);
+      processedBeers.forEach((beer) => {
+        const lat = beer.renderLat;
+        const lon = beer.renderLng;
+        bounds.push([beer.latitude, beer.longitude]);
 
         const photoFullUrl = resolvePhotoUrl(beer.photo_url);
 
