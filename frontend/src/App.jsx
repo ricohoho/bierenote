@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import Navbar from './components/Navbar';
 import StatsSummary from './components/StatsSummary';
 import FilterBar from './components/FilterBar';
@@ -199,6 +200,9 @@ export default function App() {
         title={activePhotoTitle}
         onClose={() => setActivePhoto(null)}
       />
+
+      {/* Vercel Web Analytics */}
+      <Analytics />
     </div>
   );
 }
